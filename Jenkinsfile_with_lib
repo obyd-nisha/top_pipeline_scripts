@@ -1,0 +1,44 @@
+@Library('my-shared-lib') _
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                script {
+                    // Вызов функции из vars/buildApp.groovy
+                    buildApp()
+                }
+            }
+        }
+
+        stage('Test') {
+            steps {
+                script {
+                    // Вызов функции из vars/runTests.groovy
+                    runTests()
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                script {
+                    // Вызов функции из vars/deployToStand.groovy
+                    deployToStand(environment: 'dev')
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                // Использование класса из src/
+                def notifier = new com.example.NotificationHelper(this)
+                notifier.sendNotification("Pipeline завершил работу")
+            }
+        }
+    }
+}
